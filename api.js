@@ -77,6 +77,7 @@ const API_ERRORS = {
   INSUFFICIENT: '잔액이 부족해요',
   NETWORK: '인터넷 연결을 확인해주세요',
   SERVER: '시트 처리 중 오류가 났어요',
+  NOT_READY: '시트에 출석 탭이 아직 없어요 (메뉴: 주일 출석 → 출석 탭 준비하기)',
   NO_TX: '시트에서 거래를 찾지 못했어요',
 };
 function apiErrorText(r) { return API_ERRORS[r && r.error] || ('오류: ' + ((r && r.error) || '알 수 없음')); }
@@ -100,7 +101,7 @@ async function mockApi(action, req) {
   const db = mockDb();
   const done = (res) => { save(MOCK_KEY, db); return res; };
   const person = (code) => db.people.find((p) => p.code === String(code || '').toUpperCase());
-  const info = (p) => ({ code: p.code, grade: p.grade, name: p.name, balance: p.given - p.used });
+  const info = (p) => ({ code: p.code, grade: p.grade, name: p.name, balance: p.given + (p.att || 0) - p.used });
 
   if (action === 'wallet') {
     const p = person(req.code);
@@ -114,6 +115,27 @@ async function mockApi(action, req) {
   switch (action) {
     case 'ping': return { ok: true, title: '테스트 모드' };
     case 'roster': return { ok: true, people: db.people.map((p) => ({ code: p.code, grade: p.grade, name: p.name })) };
+    case 'attendToday': {
+      const today = dateKey(new Date());
+      return { ok: true, now: Date.now(), start: '2027-01-03', cutoff: '09:00:00', point: 1, people: db.people,
+        records: (db.att || []).filter((a) => a.date === today) };
+    }
+    case 'attend': {
+      db.att = db.att || [];
+      const results = req.items.map((it) => {
+        const p = person(it.code);
+        if (!p) return { ok: false, error: 'UNKNOWN_CODE', code: it.code };
+        const at = new Date(Date.now() - (it.age || 0));
+        const date = dateKey(at);
+        const started = date >= '2027-01-03';
+        const ontime = at.getDay() === 0 && at.getHours() < 9;
+        const old = db.att.find((a) => a.code === p.code && a.date === date);
+        const rec = old || { code: p.code, date, time: dateTimeText(at).slice(11), kind: at.getDay() ? '평일' : ontime ? '9시 전' : '9시 이후', point: started && ontime ? 1 : 0 };
+        if (!old && started) { db.att.push(rec); p.att = (p.att || 0) + rec.point; }
+        return { ok: true, ...info(p), ...rec, already: Boolean(old), started };
+      });
+      return done({ ok: true, now: Date.now(), results });
+    }
     case 'lookup': {
       const p = person(req.code);
       return p ? { ok: true, ...info(p) } : { ok: false, error: 'UNKNOWN_CODE' };
@@ -122,7 +144,7 @@ async function mockApi(action, req) {
       const p = person(req.code);
       if (!p) return { ok: false, error: 'UNKNOWN_CODE' };
       if (db.tx.some((t) => t.id === req.txId)) return { ok: true, duplicate: true, ...info(p) };
-      if (req.amount > p.given - p.used) return { ok: false, error: 'INSUFFICIENT', ...info(p) };
+      if (req.amount > p.given + (p.att || 0) - p.used) return { ok: false, error: 'INSUFFICIENT', ...info(p) };
       p.used += req.amount;
       db.tx.push({ id: req.txId, time: new Date().toISOString(), booth: boothName, code: p.code, items: req.items, amount: req.amount, method: '카드', status: '정상' });
       return done({ ok: true, ...info(p) });

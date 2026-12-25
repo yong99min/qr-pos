@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>내 달란트</title>
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="style.css?v=20261108b">
+  <link rel="stylesheet" href="style.css?v=20261225">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     body { background: #eef2ff; }
@@ -39,6 +39,7 @@
       <div class="w-who" id="who">불러오는 중…</div>
       <div class="w-bal-label">남은 달란트</div>
       <div class="w-bal" id="bal">-</div>
+      <div class="w-tip hidden" id="att"></div>
       <div class="w-qr" id="qr"></div>
       <div class="w-tip">계산할 때 이 화면의 QR을 판매처 카메라에 보여주세요<br>(화면 밝기를 높이면 더 잘 찍혀요)</div>
       <div class="updated" id="updated"></div>
@@ -54,7 +55,7 @@
   <script src="config.js?v=20261108b"></script>
   <script src="data.js?v=20261108b"></script>
   <script src="common.js?v=20261108b"></script>
-  <script src="api.js?v=20261108b"></script>
+  <script src="api.js?v=20261225"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const code = (new URLSearchParams(location.search).get('c') || '').toUpperCase();
@@ -75,6 +76,8 @@
       }
       $('who').innerHTML = `<small>${escapeHtml(r.grade)}</small>${escapeHtml(r.name)}`;
       $('bal').textContent = won(r.balance);
+      $('att').textContent = `⛪ 9시 전 출석으로 모은 달란트 ${r.att || 0}`;
+      $('att').classList.toggle('hidden', !r.att);
       $('updated').textContent = '확인 시각 ' + dateTimeText(new Date()).slice(11, 16);
       $('hist').innerHTML = r.history && r.history.length
         ? r.history.map((h) => `
