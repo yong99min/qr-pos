@@ -63,7 +63,7 @@ async function fetchWallet(code) {
   if (!url) return { ok: false, error: 'NO_URL' };
   if (isTestMode(url)) return mockApi('wallet', { code });
   try {
-    const res = await fetch(`${url}?c=${encodeURIComponent(code)}`);
+    const res = await fetch(`${url}?code=${encodeURIComponent(code)}`);
     return await res.json();
   } catch (e) {
     return { ok: false, error: 'NETWORK' };
