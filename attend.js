@@ -9,7 +9,7 @@ const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 let settings = getSettings();
 let queue = load(QUEUE_KEY, []);                 // 아직 시트에 못 보낸 스캔 [{ code, at }]
 let roster = new Map(load(ROSTER_KEY, []).map((p) => [p.code, p]));
-let rule = { start: '2027-01-03', cutoff: '09:00:00', point: 1 };
+let rule = { start: '2027-01-10', cutoff: '09:00:00', point: 1 };
 let clockOffset = 0;                             // 서버 시각 - 이 기기 시각
 let recent = [];                                 // [{ code, at, state, r }]
 let shownCode = null;

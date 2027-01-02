@@ -4,7 +4,7 @@
  *  - 출석부   : 학생 × 주일 표 (✅ 9시 전 / ⏰ 9시 이후)
  *  - 출석기록 : 언제 찍었는지 요일·시각 원본 기록
  */
-const ATTEND = { start: '2027-01-03', cutoff: '09:00:00', point: 1, tz: 'Asia/Seoul', title: '신44년 주일 출석부' };
+const ATTEND = { start: '2027-01-10', cutoff: '09:00:00', point: 1, tz: 'Asia/Seoul', title: '신44년 주일 출석부' };
 const SHEET_LOG = '출석기록';
 const SHEET_BOOK = '출석부';
 const SHEET_CHECK = '출석체크';

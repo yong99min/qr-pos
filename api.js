@@ -117,7 +117,7 @@ async function mockApi(action, req) {
     case 'roster': return { ok: true, people: db.people.map((p) => ({ code: p.code, grade: p.grade, name: p.name })) };
     case 'attendToday': {
       const today = dateKey(new Date());
-      return { ok: true, now: Date.now(), start: '2027-01-03', cutoff: '09:00:00', point: 1, people: db.people,
+      return { ok: true, now: Date.now(), start: '2027-01-10', cutoff: '09:00:00', point: 1, people: db.people,
         records: (db.att || []).filter((a) => a.date === today) };
     }
     case 'attend': {
@@ -127,7 +127,7 @@ async function mockApi(action, req) {
         if (!p) return { ok: false, error: 'UNKNOWN_CODE', code: it.code };
         const at = new Date(Date.now() - (it.age || 0));
         const date = dateKey(at);
-        const started = date >= '2027-01-03';
+        const started = date >= '2027-01-10';
         const ontime = at.getDay() === 0 && at.getHours() < 9;
         const old = db.att.find((a) => a.code === p.code && a.date === date);
         const rec = old || { code: p.code, date, time: dateTimeText(at).slice(11), kind: at.getDay() ? '평일' : ontime ? '9시 전' : '9시 이후', point: started && ontime ? 1 : 0 };
